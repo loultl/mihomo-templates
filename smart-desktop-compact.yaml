@@ -148,6 +148,8 @@ dns:
   direct-nameserver:
     # DNS для сайтов идущих через 🇷🇺 Без VPN
     - https://8.8.8.8/dns-query#🇷🇺 Без VPN
+    - https://1.1.1.1/dns-query#🇷🇺 Без VPN
+    - https://9.9.9.9/dns-query#🇷🇺 Без VPN
   nameserver:
     # Сервер по умолчанию, DNS запросы будут идти через то, что выбрано в "Остальные сайты"
     - https://8.8.8.8/dns-query#🌍 Остальные сайты
