@@ -210,7 +210,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -227,7 +227,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -243,7 +243,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -258,7 +258,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -274,7 +274,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -290,7 +290,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -306,7 +306,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -331,7 +331,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
@@ -365,7 +365,7 @@ proxy-groups:
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
-      interval: 300s
+      interval: 900s
       sampling: 1
       timeout: 3s
       connectivity: http://connectivitycheck.gstatic.com/generate_204
