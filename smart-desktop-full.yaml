@@ -12,7 +12,7 @@ tcp-concurrent: true
 enable-process: true
 find-process-mode: always
 mode: rule
-log-level: info
+log-level: debug
 ipv6: false # true - если используйте ipv6
 keep-alive-interval: 30
 unified-delay: true
@@ -133,6 +133,7 @@ dns:
     - "xbox.*.*.microsoft.com"
     - "*.ipv6.microsoft.com"
     - "speedtest.cros.wr.pvp.net"
+    - '+.vivox.com'  
   # ----
   # Опционально выбираем DNS сервера - меняйте на ваш вкус.
   default-nameserver:
@@ -163,7 +164,7 @@ dns:
       - https://8.8.8.8/dns-query#🚫 Недоступные сайты
       - https://1.1.1.1/dns-query#🚫 Недоступные сайты
       - https://9.9.9.9/dns-query#🚫 Недоступные сайты
-    rule-set:ru-inside,refilter_domains,ru-inline-banned,category-porn,ai,speedtest-net:
+    rule-set:ru-inside,refilter_domains,ru-inline-banned,ai,speedtest-net:
       - https://8.8.8.8/dns-query#🚫 Недоступные сайты
       - https://1.1.1.1/dns-query#🚫 Недоступные сайты
       - https://9.9.9.9/dns-query#🚫 Недоступные сайты
@@ -183,10 +184,10 @@ dns:
       - https://8.8.8.8/dns-query#Spotify
       - https://1.1.1.1/dns-query#Spotify
       - https://9.9.9.9/dns-query#Spotify
-    rule-set:gemini:
-      - https://8.8.8.8/dns-query#Gemini
-      - https://1.1.1.1/dns-query#Gemini
-      - https://9.9.9.9/dns-query#Gemini
+    rule-set:google:
+      - https://8.8.8.8/dns-query#Google
+      - https://1.1.1.1/dns-query#Google
+      - https://9.9.9.9/dns-query#Google
     rule-set:riot,steam:
       - https://8.8.8.8/dns-query#🎮 Игры + Steam
       - https://1.1.1.1/dns-query#🎮 Игры + Steam
@@ -198,6 +199,13 @@ dns:
     rule-set:ru-inline,geosite-ru,geosite-wl:
       - https://77.88.8.8/dns-query#⚪🔵🔴 RU сайты
       - https://8.8.8.8/dns-query#⚪🔵🔴 RU сайты
+
+listeners:
+  - name: telegram-local
+    type: mixed
+    port: 3133
+    listen: 127.0.0.1
+    udp: true
 
 proxies:
   - name: "🇷🇺 Без VPN"
@@ -287,10 +295,10 @@ proxy-groups:
       - 🚫 Недоступные сайты
       - 🇷🇺 Без VPN  
        
-  - name: Gemini
-    icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/AI.png
+  - name: Google
+    icon: https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/google/default.svg
     type: select
-    url: https://gemini.google.com/app
+    url: https://google.com/
     ping-config:
       destination: https://speed.cloudflare.com/__down?bytes=51200
       http-method: GET
@@ -417,14 +425,6 @@ rule-providers:
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
     path: ./rule-sets/ai.mrs
-  category-porn:
-    type: http
-    proxy: 🚫 Недоступные сайты
-    interval: 86400
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-porn.mrs
-    path: ./rule-sets/category-porn.mrs
   geoip-for-ru:
     type: http
     proxy: 🚫 Недоступные сайты
@@ -577,14 +577,14 @@ rule-providers:
     path: ./ruleset/twitch.mrs
     proxy: 🚫 Недоступные сайты
     interval: 86400  
-  gemini:
+  google:
     type: http
     behavior: domain
     format: mrs
-    url: https://cdn.jsdelivr.net/gh/hydraponique/roscomvpn-geosite/release/mihomo/google-deepmind.mrs
-    path: ./ruleset/gemini.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
+    path: ./ruleset/google.mrs
     proxy: 🚫 Недоступные сайты
-    interval: 86400   
+    interval: 86400     
   games:
     type: http
     behavior: classical
@@ -728,6 +728,7 @@ rule-providers:
       - DOMAIN-SUFFIX,natribu.org
       - DOMAIN-SUFFIX,happ.su
       - DOMAIN-SUFFIX,bedolagam.ru
+      - DOMAIN-SUFFIX,qupersimulator.ru
       - DOMAIN-SUFFIX,xtls.github.io
       - DOMAIN-SUFFIX,docs.rw
       - DOMAIN-SUFFIX,nodehost.cc
@@ -795,6 +796,12 @@ rule-providers:
       - AND,((NETWORK,udp),(DST-PORT,443))
 
 rules:
+  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-ips)),➤ Telegram
+  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-domains)),➤ Telegram
+  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-domains)),➤ Telegram
+  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-ips)),➤ Telegram
+  - IN-NAME,telegram-local,REJECT
+  
   # DNS HIJACK
   - DST-PORT,53,DNS-OUT
 
@@ -817,26 +824,11 @@ rules:
   - PROCESS-NAME-REGEX,(?i).*torrent.*,🇷🇺 Без VPN
   
   # Списки РУ приложений от Legiz
-  - AND,((RULE-SET,ru-apps),(RULE-SET,geosite-wl)),⚪🔵🔴 RU сайты
-  - AND,((RULE-SET,ru-apps),(RULE-SET,geoip-for-wl)),⚪🔵🔴 RU сайты
   - RULE-SET,ru-apps,⚪🔵🔴 RU сайты
+  - DOMAIN-SUFFIX,sypexgeo.net,⚪🔵🔴 RU сайты
 
   # Делаем REJECT QUIC
   #- RULE-SET,quic,REJECT
-  
-  # Общая категория игр
-  - RULE-SET,steam,🎮 Игры + Steam
-  - RULE-SET,riot,🎮 Игры + Steam
-  - RULE-SET,games,🎮 Игры + Steam 
-  - PROCESS-NAME-REGEX,(?i).*rocketleague.*,🎮 Игры + Steam
-  - PROCESS-NAME,VALORANT-Win64-Shipping.exe,🎮 Игры + Steam
-  - PROCESS-NAME,RiotClientServices.exe,🎮 Игры + Steam
-  - PROCESS-NAME,vgc.exe,🎮 Игры + Steam
-  - PROCESS-NAME,LeagueClient.exe,🎮 Игры + Steam
-  - PROCESS-NAME,League of Legends.exe,🎮 Игры + Steam
-  - PROCESS-NAME-REGEX,(?i).*valorant.*,🎮 Игры + Steam
-  - PROCESS-NAME-REGEX,(?i).*riotclient.*,🎮 Игры + Steam
-  - PROCESS-NAME-REGEX,(?i).*vgc.*,🎮 Игры + Steam
 
   # Определялки IP пускаем в прокси, чтобы пользователь видел, FlClashX
   - DOMAIN,flclashx.app,🚫 Недоступные сайты
@@ -853,22 +845,40 @@ rules:
   - DOMAIN-SUFFIX,ip.sb,🚫 Недоступные сайты
   - DOMAIN,2ip.io,🚫 Недоступные сайты
   - DOMAIN,2ipcore.com,🚫 Недоступные сайты
-
-  # ▶️ YouTube
-  - RULE-SET,youtube,▶️ YouTube
-  - PROCESS-NAME-REGEX,(?i).*youtube.*,▶️ YouTube
+  
+  - RULE-SET,ru-inline-banned,🚫 Недоступные сайты # Домены набитые вручную (смотрите выше)
+  - RULE-SET,inline-blocked-ips,🚫 Недоступные сайты # IP набитые вручную (смотрите выше)
   
   # БС в директ
-  - RULE-SET,geoip-for-wl,⚪🔵🔴 RU сайты
   - RULE-SET,geosite-wl,⚪🔵🔴 RU сайты
+  - RULE-SET,geoip-for-wl,⚪🔵🔴 RU сайты
 
   # geosite-ru включает в себя и собирается автоматически тут (https://github.com/Davoyan/mihomo-rule-sets) -
   # Подробнее о том, из чего формируются списки, читайте в readme https://github.com/Davoyan/mihomo-rule-sets
   - RULE-SET,geosite-ru,⚪🔵🔴 RU сайты
+  - RULE-SET,ru-inline,⚪🔵🔴 RU сайты # Списки набитые вручную (смотрите выше в rule-providers)
 
   # geo-ip-for-ru (https://github.com/Davoyan/mihomo-rule-sets/tree/main/ip-for-ru/lists)
   # Подробнее о том, из чего формируются списки, читайте в readme https://github.com/Davoyan/mihomo-rule-sets
   - RULE-SET,geoip-for-ru,⚪🔵🔴 RU сайты
+
+  # ▶️ YouTube
+  - RULE-SET,youtube,▶️ YouTube
+  - PROCESS-NAME-REGEX,(?i).*youtube.*,▶️ YouTube  
+  
+  # Общая категория игр
+  - RULE-SET,steam,🎮 Игры + Steam
+  - RULE-SET,riot,🎮 Игры + Steam
+  - RULE-SET,games,🎮 Игры + Steam 
+  - PROCESS-NAME-REGEX,(?i).*rocketleague.*,🎮 Игры + Steam
+  - PROCESS-NAME,VALORANT-Win64-Shipping.exe,🎮 Игры + Steam
+  - PROCESS-NAME,RiotClientServices.exe,🎮 Игры + Steam
+  - PROCESS-NAME,vgc.exe,🎮 Игры + Steam
+  - PROCESS-NAME,LeagueClient.exe,🎮 Игры + Steam
+  - PROCESS-NAME,League of Legends.exe,🎮 Игры + Steam
+  - PROCESS-NAME-REGEX,(?i).*valorant.*,🎮 Игры + Steam
+  - PROCESS-NAME-REGEX,(?i).*riotclient.*,🎮 Игры + Steam
+  - PROCESS-NAME-REGEX,(?i).*vgc.*,🎮 Игры + Steam
 
   # 💬 Discord
   - AND,((RULE-SET,cloudflare-ips),(NETWORK,udp),(DST-PORT,19200-19500)),💬 Discord
@@ -892,8 +902,8 @@ rules:
   - PROCESS-NAME-REGEX,(?i).*spotify.*,Spotify
   - RULE-SET,spotify,Spotify
   
-  # Gemini 
-  - RULE-SET,gemini,Gemini
+  # Google 
+  - RULE-SET,google,Google
   
   # ▶️ Twitch 
   - RULE-SET,twitch-ads,▶️ Twitch
@@ -902,9 +912,6 @@ rules:
   # 🚫 Недоступные сайты
   - RULE-SET,ru-inside,🚫 Недоступные сайты # ITDog списки доменов недоступные из РФ
   - RULE-SET,refilter_domains,🚫 Недоступные сайты # Re:Filter списки доменов недоступные из РФ
-  - RULE-SET,ru-inline-banned,🚫 Недоступные сайты # Домены набитые вручную (смотрите выше)
-  - RULE-SET,inline-blocked-ips,🚫 Недоступные сайты # IP набитые вручную (смотрите выше)
-  - RULE-SET,category-porn,🚫 Недоступные сайты # Опционально
   - RULE-SET,ai,🚫 Недоступные сайты # Нейросети
   - RULE-SET,speedtest-net,🚫 Недоступные сайты # speedtest.net
   - RULE-SET,cloudflare,🚫 Недоступные сайты
@@ -913,9 +920,6 @@ rules:
   - RULE-SET,fastly,🚫 Недоступные сайты
   - RULE-SET,datacamp,🚫 Недоступные сайты
   - RULE-SET,oracle,🚫 Недоступные сайты
-
-  # ⚪🔵🔴 RU сайты
-  - RULE-SET,ru-inline,⚪🔵🔴 RU сайты # Списки набитые вручную (смотрите выше в rule-providers)
   
   # 🌍 Остальные сайты
   - MATCH,🌍 Остальные сайты
