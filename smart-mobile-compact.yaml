@@ -639,10 +639,10 @@ rule-providers:
       - AND,((NETWORK,udp),(DST-PORT,443))
 
 rules:
-  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-ips)),➤ Telegram
-  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-domains)),➤ Telegram
-  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-domains)),➤ Telegram
-  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-ips)),➤ Telegram
+  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-ips)),🚫 Недоступные сайты
+  - AND,((IN-NAME,telegram-local),(RULE-SET,telegram-domains)),🚫 Недоступные сайты
+  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-domains)),🚫 Недоступные сайты
+  - AND,((IN-NAME,telegram-local),(RULE-SET,additional-telegram-ips)),🚫 Недоступные сайты
   - IN-NAME,telegram-local,REJECT
 
   # DNS HIJACK
