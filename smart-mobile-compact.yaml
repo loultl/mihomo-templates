@@ -671,7 +671,7 @@ rules:
   - DOMAIN-SUFFIX,sypexgeo.net,⚪🔵🔴 RU сайты
 
   # Делаем REJECT QUIC
-  #- RULE-SET,quic,REJECT
+  - RULE-SET,quic,REJECT
 
   # Определялки IP пускаем в прокси, чтобы пользователь видел, FlClashX
   - DOMAIN,flclashx.app,🚫 Недоступные сайты
